@@ -60,7 +60,7 @@ function createPhononReader({progress, report}) {
     return modelPromise;
   }
 
-  async function play(text, voice, speed, signal) {
+  async function play(text, voice, speed, signal, recibirAudio) {
     const Audio = window.AudioContext || window.webkitAudioContext;
     const audio = new Audio();
     const close = () => { if (audio.state !== 'closed') void audio.close().catch(() => {}); };
@@ -69,7 +69,9 @@ function createPhononReader({progress, report}) {
     const onAbort = () => { close(); resolveAbort(); };
     signal.addEventListener('abort', onAbort, {once: true});
     try {
-      const [model] = await Promise.all([preload(), audio.resume()]);
+      const listo = audio.resume();
+      recibirAudio(audio);
+      const [model] = await Promise.all([preload(), listo]);
       if (signal.aborted) return;
       const stream = model.stream(text, {voice, signal});
       void stream.done.catch(() => {});
@@ -112,15 +114,103 @@ function createPhononReader({progress, report}) {
 }
 .info-access-row .info-small>span{width:100%;height:100%;font-size:.95rem}
 </style>
-<body><div class="app"><div class="slide-reader" role="group" aria-label="Lectura en voz alta"><div class="info-access-row"><button type="button" class="info-small phonon-info-trigger" aria-label="Información" aria-haspopup="dialog" aria-controls="phonon-info-dialog" id="phonon-info-trigger">ⓘ</button><details id="reader-accessibility"><summary>Accesibilidad</summary><label for="reader-voice">Voz <select id="reader-voice"></select></label><span id="reader-status" role="status"></span></details></div><button id="reader-play" type="button">Escuchar</button><button id="reader-stop" type="button" disabled>Detener</button></div><main class="deck" aria-label="Tutoría Construimos nuestro grupo"><section class="slide cover"><div class="eyebrow">TUTORÍA 02 · 4.º ESO</div><div class="covergrid"><div><p class="pre">Convivir también se aprende.</p><h1>Construimos<br>nuestro<br><em>grupo.</em></h1><p class="coverlead">Lo que mantenemos. Lo que cambiamos.<br>Los acuerdos que llevamos a la práctica.</p></div><div class="groupart" aria-hidden="true"><span>YO</span><span>TÚ</span><span>NOSOTROS</span><p>Distintas voces.<br>Un espacio compartido.</p></div></div><div class="byline">Orientadora Carmen Mora </div></section><section class="slide"><div class="eyebrow">01 / MIRAR NUESTRA CLASE</div><h2>¿Qué mantenemos?<br><em>¿Qué necesitamos cambiar?</em></h2><p class="lead">Piensa en lo que has vivido en clase, este curso o en otros grupos.</p><div class="content"><div class="split"><div class="panel mint"><h3>Esto ayuda a estar bien</h3><p>Escribe una situación o una conducta que merezca mantenerse.</p><textarea placeholder="Por ejemplo: cuando alguien falta, le pasamos lo que necesita…" aria-label="Qué mantenemos"></textarea></div><div class="panel"><h3>Esto necesita cambiar</h3><p>Escribe una situación que dificulte aprender o sentirse parte del grupo.</p><textarea placeholder="Describe lo que ocurre, sin nombrar a personas…" aria-label="Qué cambiamos"></textarea></div></div></div><div class="foot"></div></section><section class="slide"><div class="eyebrow">02 / RECONOCER SITUACIONES</div><h2>¿Qué pasa en estas escenas?</h2><p class="lead">Lo que ayuda o dificulta la convivencia se ve en situaciones cotidianas como estas. En parejas, elegid una escena y comentad las tres preguntas.</p><div class="content"><div class="scenes"><article><b>01 · EL CHAT</b><p>Alguien comparte una foto de un compañero sin preguntarle. Varias personas reaccionan con risas.</p></article><article><b>02 · EL TRABAJO</b><p>En un equipo, dos personas terminan haciendo todo. Otra dice que nunca le dejan participar.</p></article><article><b>03 · LA BROMA</b><p>Una broma se repite cada día. Quien la recibe se ríe, pero hoy ha pedido que paren.</p></article><article><b>04 · LOS GRUPOS</b><p>Al formar equipos, una persona vuelve a quedarse sin grupo. El resto ya ha empezado a trabajar.</p></article></div><div class="questions"><span>¿Qué observamos?</span><span>¿A quién afecta y cómo?</span><span>¿Qué podríamos hacer?</span></div></div><div class="foot">Describimos conductas. No buscamos culpables ni contamos casos con nombres.</div></section><section class="slide"><div class="eyebrow">03 / NECESIDADES PERSONALES</div><h2>Para formar parte del grupo…</h2><p class="lead">Elige una frase y complétala. Compartir tu respuesta es voluntario.</p><div class="content"><div class="sentence"><p>Me resulta más fácil participar cuando…</p><p>Para sentirme respetado/a necesito…</p><p>Cuando me equivoco, me ayuda que…</p></div><textarea class="wide" aria-label="Mi necesidad" placeholder="Completa la frase que prefieras…"></textarea><div class="banner">Puedes escribir una necesidad sin explicar una experiencia personal.</div></div><div class="foot">El tutor o la tutora puede recoger las ideas de forma anónima, sin leer detalles que identifiquen a alguien.</div></section><section class="slide"><div class="eyebrow">04 / ELEGIR PRIORIDADES</div><h2>¿Qué necesita nuestro grupo?</h2><p class="lead">Elige hasta tres prioridades y piensa en una razón o un ejemplo para cada una.</p><div class="content"><div class="choices" data-limit="3"><button class="choice" aria-pressed="false">Escucharnos sin interrumpir</button><button class="choice" aria-pressed="false">Poder equivocarnos sin burlas</button><button class="choice" aria-pressed="false">Sentirnos incluidos/as</button><button class="choice" aria-pressed="false">Repartir el trabajo con justicia</button><button class="choice" aria-pressed="false">Cuidar cómo nos hablamos</button><button class="choice" aria-pressed="false">Pedir y ofrecer ayuda</button><button class="choice" aria-pressed="false">Respetar la privacidad</button><button class="choice" aria-pressed="false">Poder expresar desacuerdos</button><button class="choice" aria-pressed="false">Cumplir lo que acordamos</button><button class="choice" aria-pressed="false">Resolver conflictos con respeto</button><button class="choice" aria-pressed="false">Participar sin presión</button><button class="choice" aria-pressed="false">Cuidar el ambiente de estudio</button></div><div class="priority"><span class="count" aria-live="polite">0 de 3 seleccionadas</span><p>¿Cómo se notaría en el día a día que cuidamos estas prioridades?</p></div></div><div class="foot">La seguridad, el respeto y la inclusión son derechos de todas las personas. La votación orienta qué trabajar especialmente.</div></section><section class="slide"><div class="eyebrow">05 / CONVERTIR IDEAS EN ACCIONES</div><h2>De una prioridad<br><em>a un acuerdo concreto.</em></h2><p class="lead">Proponemos, agrupamos y elegimos entre cuatro y cinco acuerdos que podamos practicar.</p><div class="content"><div class="agreement"><div class="smalllabel">PRIORIDAD</div><h3>Que todas las personas puedan participar</h3><div class="arrow">↓</div><div class="smalllabel">ACUERDO OBSERVABLE</div><p>Antes de cerrar una decisión en equipo, damos a cada persona la oportunidad de aportar su idea.</p></div><div class="checkrow"><span>¿Se entiende?</span><span>¿Se puede observar?</span><span>¿Podemos cumplirlo?</span></div><textarea class="short" aria-label="Propuesta de acuerdo" placeholder="Nuestra propuesta de acuerdo…"></textarea></div><div class="foot">Una votación no cierra la conversación: preguntamos si alguna necesidad importante ha quedado fuera.</div></section><section class="slide"><div class="eyebrow">06 / HACERLOS FUNCIONAR</div><h2>Acordar también es<br><em>revisar y reparar.</em></h2><p class="lead">Guardamos los acuerdos en un lugar visible y decidimos cómo cuidarlos.</p><div class="content"><div class="three"><article><span>01</span><h3>Recordar</h3><p>¿Qué frase o señal respetuosa usaremos cuando nos alejemos de un acuerdo?</p><small>«Habíamos acordado dejar terminar».</small></article><article><span>02</span><h3>Reparar</h3><p>¿Qué acción puede ayudar a corregir el daño o la exclusión?</p><small>Retirar una publicación, devolver el turno o rehacer el reparto de tareas.</small></article><article><span>03</span><h3>Revisar</h3><p>En la siguiente tutoría: ¿qué está funcionando y qué debemos ajustar?</p><small>Buscamos ejemplos y elegimos una mejora.</small></article></div><div class="banner">Si hay humillaciones, amenazas o una situación que se repite, pedimos ayuda al tutor o a la tutora.</div></div><div class="foot">No todo se resuelve entre compañeros. El grupo cuenta con el acompañamiento del profesorado.</div></section><section class="slide"><div class="eyebrow">07 / NUESTRA PRIMERA HERRAMIENTA</div><h2>Hablar sin atacar.<br><em>Escuchar sin defenderse enseguida.</em></h2><p class="lead">Una estructura para expresar una molestia y buscar un cambio concreto.</p><div class="content"><div class="formula"><span><b>CUANDO…</b>Describe lo que ocurre.</span><span><b>ME SIENTO…</b>Explica cómo te afecta.</span><span><b>TE PIDO…</b>Propón una acción concreta.</span></div><blockquote>«Cuando hablas mientras explico mi idea, pierdo el hilo y me siento frustrado. Te pido que me dejes terminar».</blockquote><div class="response"><b>Quien escucha puede responder:</b><p>«Entiendo que te cuesta seguir. Te dejo terminar y después intervengo».</p></div></div><div class="foot">Describimos un hecho concreto. Evitamos insultos, «siempre», «nunca» y atribuir intenciones.</div></section><section class="slide"><div class="eyebrow">08 / ENSAYAR Y COMPROMETERSE</div><h2>Ahora probamos nosotros.</h2><p class="lead">Por parejas, escoged una escena anterior. Practicad la petición y la respuesta; después cambiad los papeles.</p><div class="content"><div class="practice"><div class="panel mint"><h3>Quien expresa</h3><p>Cuando…<br>Me siento…<br>Te pido…</p></div><div class="panel"><h3>Quien escucha</h3><p>Comprueba lo que ha entendido.<br>Reconoce cómo afecta.<br>Propone qué puede hacer.</p></div></div><div class="commit"><label for="commit">Esta semana, yo voy a aportar…</label><textarea id="commit" placeholder="Una conducta concreta que dependa de ti…"></textarea></div><p class="example">Por ejemplo: «Si alguien se queda sin equipo, le invitaré a participar».</p></div><div class="foot">Puedes escribir el diálogo en lugar de representarlo. El compromiso personal no tiene que leerse en voz alta.</div></section><section class="slide ending"><div class="eyebrow">LO QUE NOS LLEVAMOS</div><h2>El grupo se construye<br>con lo que hacemos<br><em>cada día.</em></h2><div class="closingpoints"><p>Unos acuerdos que podemos practicar.</p><p>Una forma de expresar y escuchar el malestar.</p><p>Una aportación personal para esta semana.</p></div><div class="signature"><strong>Orientadora Carmen Mora</strong><a href="https://sites.google.com/view/orientadoracarmenmora" target="_blank" rel="noopener noreferrer">Más recursos en mi web ↗</a></div></section></main><nav aria-label="Navegación"><button id="prev" hidden>← Anterior</button><span id="counter" aria-live="polite" role="status"></span><button id="next">Siguiente →</button></nav></div><script>(()=>{const slides=[...document.querySelectorAll('.slide')],prev=document.getElementById('prev'),next=document.getElementById('next'),counter=document.getElementById('counter');let index=0;function show(n){window.dispatchEvent(new Event('slide-reader-stop'));index=Math.max(0,Math.min(slides.length-1,n));slides.forEach((s,i)=>{s.classList.toggle('active',i===index);s.setAttribute('aria-hidden',i===index?'false':'true')});prev.hidden=index===0;next.hidden=index===slides.length-1;counter.textContent=(index+1)+' / '+slides.length}prev.onclick=()=>show(index-1);next.onclick=()=>show(index+1);document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select'))return;if(e.key==='ArrowRight'){e.preventDefault();show(index+1)}if(e.key==='ArrowLeft'){e.preventDefault();show(index-1)}});document.querySelectorAll('.choices').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('.choice');if(!b)return;const on=b.getAttribute('aria-pressed')==='true',count=g.querySelectorAll('[aria-pressed=true]').length;if(!on&&count>=+g.dataset.limit)return;b.setAttribute('aria-pressed',!on);g.parentElement.querySelector('.count').textContent=g.querySelectorAll('[aria-pressed=true]').length+' de 3 seleccionadas'}));show(0)})();</script><script>
+<style>
+@media screen {
+  .slide-reader {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    column-gap: 4px;
+    align-items: center;
+    padding: 5px 6px;
+    margin-inline: 0;
+    position: relative;
+    z-index: 2;
+  }
+  .slide-reader #phonon-info-trigger, .slide-reader #reader-accessibility > summary {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid #ad9bb6;
+    border-radius: 50%;
+    text-decoration: none;
+  }
+  .slide-reader #reader-accessibility { position: relative; }
+  .slide-reader #reader-accessibility > summary { list-style: none; }
+  #reader-accessibility > summary::-webkit-details-marker { display: none; }
+  .slide-reader .access-panel {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 4px);
+    width: min(19rem, calc(100vw - 12px));
+    max-height: 65vh;
+    padding: .75rem;
+    overflow: auto;
+    background: #f8f6ef;
+    border: 1px solid #ad9bb6;
+    border-radius: .6rem;
+  }
+  .slide-reader .settings { display: grid; gap: .55rem; }
+  .slide-reader .settings select { width: 100%; min-width: 0; max-width: 100%; }
+  .reading-controls { display: flex; justify-content: center; align-items: center; gap: 4px; }
+  .slide-reader .reading-controls button {
+    min-height: 38px;
+    min-width: 38px;
+    padding: 2px 8px;
+    border: 1px solid #ad9bb6;
+    border-radius: 999px;
+    font-size: .85rem;
+    text-decoration: none;
+  }
+  .slide-reader .reading-controls :is(#reader-pause, #reader-stop) { padding-inline: 0; }
+}
+</style>
+<body><div class="app"><div class="slide-reader" role="group" aria-label="Lectura en voz alta"><button type="button" id="phonon-info-trigger" aria-label="Información" aria-haspopup="dialog" aria-controls="phonon-info-dialog">ⓘ</button>
+<div class="reading-controls" role="group" aria-label="Controles de lectura">
+ <button id="reader-play" type="button">Escuchar</button>
+ <button id="reader-pause" type="button" aria-label="Pausar" title="Pausar" disabled><span aria-hidden="true">Ⅱ</span></button>
+ <button id="reader-stop" type="button" aria-label="Parar" title="Parar" disabled><span aria-hidden="true">■</span></button>
+</div>
+<details id="reader-accessibility">
+ <summary aria-label="Accesibilidad"><svg class="access-universal-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10.5"/><circle cx="12" cy="6.5" r="1" fill="currentColor" stroke="none"/><path d="M7 10h10m-5 0v4m0 0-2.5 4m2.5-4 2.5 4"/></svg></summary>
+ <div class="access-panel"><details><summary>Elegir voz y velocidad</summary>
+ <div class="settings">
+  <label for="reader-voice">Voz <select id="reader-voice"></select></label>
+  <label for="reader-rate">Velocidad <select id="reader-rate"><option value=".75">Más despacio</option><option value=".9">Un poco más despacio</option><option value="1" selected>Normal</option><option value="1.15">Un poco más rápido</option><option value="1.25">Más rápido</option></select></label>
+ </div></details></div>
+</details>
+<span id="reader-status" class="reader-status" role="status"></span></div><main class="deck" aria-label="Tutoría Construimos nuestro grupo"><section class="slide cover"><div class="eyebrow">TUTORÍA 02 · 4.º ESO</div><div class="covergrid"><div><p class="pre">Convivir también se aprende.</p><h1>Construimos<br>nuestro<br><em>grupo.</em></h1><p class="coverlead">Lo que mantenemos. Lo que cambiamos.<br>Los acuerdos que llevamos a la práctica.</p></div><div class="groupart" aria-hidden="true"><span>YO</span><span>TÚ</span><span>NOSOTROS</span><p>Distintas voces.<br>Un espacio compartido.</p></div></div></section><section class="slide"><div class="eyebrow">01 / MIRAR NUESTRA CLASE</div><h2>¿Qué mantenemos?<br><em>¿Qué necesitamos cambiar?</em></h2><p class="lead">Piensa en lo que has vivido en clase, este curso o en otros grupos.</p><div class="content"><div class="split"><div class="panel mint"><h3>Esto ayuda a estar bien</h3><p>Escribe una situación o una conducta que merezca mantenerse.</p><textarea placeholder="Por ejemplo: cuando alguien falta, le pasamos lo que necesita…" aria-label="Qué mantenemos"></textarea></div><div class="panel"><h3>Esto necesita cambiar</h3><p>Escribe una situación que dificulte aprender o sentirse parte del grupo.</p><textarea placeholder="Describe lo que ocurre, sin nombrar a personas…" aria-label="Qué cambiamos"></textarea></div></div></div><div class="foot"></div></section><section class="slide"><div class="eyebrow">02 / RECONOCER SITUACIONES</div><h2>¿Qué pasa en estas escenas?</h2><p class="lead">Lo que ayuda o dificulta la convivencia se ve en situaciones cotidianas como estas. En parejas, elegid una escena y comentad las tres preguntas.</p><div class="content"><div class="scenes"><article><b>01 · EL CHAT</b><p>Alguien comparte una foto de un compañero sin preguntarle. Varias personas reaccionan con risas.</p></article><article><b>02 · EL TRABAJO</b><p>En un equipo, dos personas terminan haciendo todo. Otra dice que nunca le dejan participar.</p></article><article><b>03 · LA BROMA</b><p>Una broma se repite cada día. Quien la recibe se ríe, pero hoy ha pedido que paren.</p></article><article><b>04 · LOS GRUPOS</b><p>Al formar equipos, una persona vuelve a quedarse sin grupo. El resto ya ha empezado a trabajar.</p></article></div><div class="questions"><span>¿Qué observamos?</span><span>¿A quién afecta y cómo?</span><span>¿Qué podríamos hacer?</span></div></div><div class="foot">Describimos conductas. No buscamos culpables ni contamos casos con nombres.</div></section><section class="slide"><div class="eyebrow">03 / NECESIDADES PERSONALES</div><h2>Para formar parte del grupo…</h2><p class="lead">Elige una frase y complétala. Compartir tu respuesta es voluntario.</p><div class="content"><div class="sentence"><p>Me resulta más fácil participar cuando…</p><p>Para sentirme respetado/a necesito…</p><p>Cuando me equivoco, me ayuda que…</p></div><textarea class="wide" aria-label="Mi necesidad" placeholder="Completa la frase que prefieras…"></textarea><div class="banner">Puedes escribir una necesidad sin explicar una experiencia personal.</div></div><div class="foot">El tutor o la tutora puede recoger las ideas de forma anónima, sin leer detalles que identifiquen a alguien.</div></section><section class="slide"><div class="eyebrow">04 / ELEGIR PRIORIDADES</div><h2>¿Qué necesita nuestro grupo?</h2><p class="lead">Elige hasta tres prioridades y piensa en una razón o un ejemplo para cada una.</p><div class="content"><div class="choices" data-limit="3"><button class="choice" aria-pressed="false">Escucharnos sin interrumpir</button><button class="choice" aria-pressed="false">Poder equivocarnos sin burlas</button><button class="choice" aria-pressed="false">Sentirnos incluidos/as</button><button class="choice" aria-pressed="false">Repartir el trabajo con justicia</button><button class="choice" aria-pressed="false">Cuidar cómo nos hablamos</button><button class="choice" aria-pressed="false">Pedir y ofrecer ayuda</button><button class="choice" aria-pressed="false">Respetar la privacidad</button><button class="choice" aria-pressed="false">Poder expresar desacuerdos</button><button class="choice" aria-pressed="false">Cumplir lo que acordamos</button><button class="choice" aria-pressed="false">Resolver conflictos con respeto</button><button class="choice" aria-pressed="false">Participar sin presión</button><button class="choice" aria-pressed="false">Cuidar el ambiente de estudio</button></div><div class="priority"><span class="count" aria-live="polite">0 de 3 seleccionadas</span><p>¿Cómo se notaría en el día a día que cuidamos estas prioridades?</p></div></div><div class="foot">La seguridad, el respeto y la inclusión son derechos de todas las personas. La votación orienta qué trabajar especialmente.</div></section><section class="slide"><div class="eyebrow">05 / CONVERTIR IDEAS EN ACCIONES</div><h2>De una prioridad<br><em>a un acuerdo concreto.</em></h2><p class="lead">Proponemos, agrupamos y elegimos entre cuatro y cinco acuerdos que podamos practicar.</p><div class="content"><div class="agreement"><div class="smalllabel">PRIORIDAD</div><h3>Que todas las personas puedan participar</h3><div class="arrow">↓</div><div class="smalllabel">ACUERDO OBSERVABLE</div><p>Antes de cerrar una decisión en equipo, damos a cada persona la oportunidad de aportar su idea.</p></div><div class="checkrow"><span>¿Se entiende?</span><span>¿Se puede observar?</span><span>¿Podemos cumplirlo?</span></div><textarea class="short" aria-label="Propuesta de acuerdo" placeholder="Nuestra propuesta de acuerdo…"></textarea></div><div class="foot">Una votación no cierra la conversación: preguntamos si alguna necesidad importante ha quedado fuera.</div></section><section class="slide"><div class="eyebrow">06 / HACERLOS FUNCIONAR</div><h2>Acordar también es<br><em>revisar y reparar.</em></h2><p class="lead">Guardamos los acuerdos en un lugar visible y decidimos cómo cuidarlos.</p><div class="content"><div class="three"><article><span>01</span><h3>Recordar</h3><p>¿Qué frase o señal respetuosa usaremos cuando nos alejemos de un acuerdo?</p><small>«Habíamos acordado dejar terminar».</small></article><article><span>02</span><h3>Reparar</h3><p>¿Qué acción puede ayudar a corregir el daño o la exclusión?</p><small>Retirar una publicación, devolver el turno o rehacer el reparto de tareas.</small></article><article><span>03</span><h3>Revisar</h3><p>En la siguiente tutoría: ¿qué está funcionando y qué debemos ajustar?</p><small>Buscamos ejemplos y elegimos una mejora.</small></article></div><div class="banner">Si hay humillaciones, amenazas o una situación que se repite, pedimos ayuda al tutor o a la tutora.</div></div><div class="foot">No todo se resuelve entre compañeros. El grupo cuenta con el acompañamiento del profesorado.</div></section><section class="slide"><div class="eyebrow">07 / NUESTRA PRIMERA HERRAMIENTA</div><h2>Hablar sin atacar.<br><em>Escuchar sin defenderse enseguida.</em></h2><p class="lead">Una estructura para expresar una molestia y buscar un cambio concreto.</p><div class="content"><div class="formula"><span><b>CUANDO…</b>Describe lo que ocurre.</span><span><b>ME SIENTO…</b>Explica cómo te afecta.</span><span><b>TE PIDO…</b>Propón una acción concreta.</span></div><blockquote>«Cuando hablas mientras explico mi idea, pierdo el hilo y me siento frustrado. Te pido que me dejes terminar».</blockquote><div class="response"><b>Quien escucha puede responder:</b><p>«Entiendo que te cuesta seguir. Te dejo terminar y después intervengo».</p></div></div><div class="foot">Describimos un hecho concreto. Evitamos insultos, «siempre», «nunca» y atribuir intenciones.</div></section><section class="slide"><div class="eyebrow">08 / ENSAYAR Y COMPROMETERSE</div><h2>Ahora probamos nosotros.</h2><p class="lead">Por parejas, escoged una escena anterior. Practicad la petición y la respuesta; después cambiad los papeles.</p><div class="content"><div class="practice"><div class="panel mint"><h3>Quien expresa</h3><p>Cuando…<br>Me siento…<br>Te pido…</p></div><div class="panel"><h3>Quien escucha</h3><p>Comprueba lo que ha entendido.<br>Reconoce cómo afecta.<br>Propone qué puede hacer.</p></div></div><div class="commit"><label for="commit">Esta semana, yo voy a aportar…</label><textarea id="commit" placeholder="Una conducta concreta que dependa de ti…"></textarea></div><p class="example">Por ejemplo: «Si alguien se queda sin equipo, le invitaré a participar».</p></div><div class="foot">Puedes escribir el diálogo en lugar de representarlo. El compromiso personal no tiene que leerse en voz alta.</div></section><section class="slide ending"><div class="eyebrow">LO QUE NOS LLEVAMOS</div><h2>El grupo se construye<br>con lo que hacemos<br><em>cada día.</em></h2><div class="closingpoints"><p>Unos acuerdos que podemos practicar.</p><p>Una forma de expresar y escuchar el malestar.</p><p>Una aportación personal para esta semana.</p></div><div class="signature"><strong>#orientadoracarmenmora</strong><a href="https://sites.google.com/view/orientadoracarmenmora" target="_blank" rel="noopener noreferrer">Más recursos en mi web ↗</a></div></section></main><nav aria-label="Navegación"><button id="prev" hidden>← Anterior</button><span id="counter" aria-live="polite" role="status"></span><button id="next">Siguiente →</button></nav></div><script>(()=>{const slides=[...document.querySelectorAll('.slide')],prev=document.getElementById('prev'),next=document.getElementById('next'),counter=document.getElementById('counter');let index=0;function show(n){window.dispatchEvent(new Event('slide-reader-stop'));index=Math.max(0,Math.min(slides.length-1,n));slides.forEach((s,i)=>{s.classList.toggle('active',i===index);s.setAttribute('aria-hidden',i===index?'false':'true')});prev.hidden=index===0;next.hidden=index===slides.length-1;counter.textContent=(index+1)+' / '+slides.length}prev.onclick=()=>show(index-1);next.onclick=()=>show(index+1);document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select'))return;if(e.key==='ArrowRight'){e.preventDefault();show(index+1)}if(e.key==='ArrowLeft'){e.preventDefault();show(index-1)}});document.querySelectorAll('.choices').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('.choice');if(!b)return;const on=b.getAttribute('aria-pressed')==='true',count=g.querySelectorAll('[aria-pressed=true]').length;if(!on&&count>=+g.dataset.limit)return;b.setAttribute('aria-pressed',!on);g.parentElement.querySelector('.count').textContent=g.querySelectorAll('[aria-pressed=true]').length+' de 3 seleccionadas'}));show(0)})();</script><script>
 (() => {
   const voice = document.getElementById('reader-voice');
   const listen = document.getElementById('reader-play');
   const stopButton = document.getElementById('reader-stop');
+  const pauseButton = document.getElementById('reader-pause');
+  const rate = document.getElementById('reader-rate');
   const status = document.getElementById('reader-status');
   const speech = window.speechSynthesis;
   const phonon = createPhononReader({report:()=>{}});
   let active;
+  let activeAudio;
+  let nativeActive = false;
+  let paused = false;
+
+  function showPause() {
+    const label = paused ? 'Reanudar' : 'Pausar';
+    pauseButton.setAttribute('aria-label', label);
+    pauseButton.title = label;
+    pauseButton.firstElementChild.textContent = paused ? '▶' : 'Ⅱ';
+  }
+
+  pauseButton.onclick = () => {
+    paused = !paused;
+    if (activeAudio) void (paused ? activeAudio.suspend() : activeAudio.resume()).catch(() => {});
+    if (nativeActive) {
+      if (paused) speech.pause();
+      else speech.resume();
+    }
+    showPause();
+  };
   let selection;
   function sources() {
     const available = speech?.getVoices().filter(item=>/^es[-_]ES$/i.test(item.lang)) || [];
@@ -140,7 +230,11 @@ function createPhononReader({progress, report}) {
     active?.abort();
     active = null;
     speech?.cancel();
-    stopButton.disabled = true;
+    if (nativeActive && paused) speech.resume();
+    nativeActive = paused = false;
+    activeAudio = null;
+    pauseButton.disabled = stopButton.disabled = true;
+    showPause();
     status.textContent = '';
   }
   function native(text, id, preferred) {
@@ -151,6 +245,7 @@ function createPhononReader({progress, report}) {
     }
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = preferred?.lang || 'es-ES';
+    utterance.rate = Number(rate.value) || 1;
     if (preferred) utterance.voice = preferred;
     utterance.onend = () => { if (active===id) stop(); };
     utterance.onerror = () => {
@@ -158,7 +253,9 @@ function createPhononReader({progress, report}) {
       stop();
       status.textContent = 'No se ha podido reproducir esta voz.';
     };
+    nativeActive = true;
     speech.speak(utterance);
+    if (paused) speech.pause();
   }
   listen.onclick = () => {
     stop();
@@ -167,18 +264,22 @@ function createPhononReader({progress, report}) {
     const text = slide.innerText.trim();
     const id = new AbortController();
     active = id;
-    stopButton.disabled = false;
+    pauseButton.disabled = stopButton.disabled = false;
     const {google,device} = sources();
     if (voice.value.startsWith('phonon:')) {
-      void phonon.play(text,voice.value.slice(7),1,id.signal)
+      void phonon.play(text,voice.value.slice(7),Number(rate.value) || 1,id.signal,context=>{
+        activeAudio = context;
+        if (paused) void context.suspend().catch(() => {});
+      })
         .then(()=>{if(active===id)stop();})
-        .catch(()=>{if(active===id)native(text,id,device[0]);});
+        .catch(()=>{if(active===id){activeAudio=null;native(text,id,device[0]);}});
     } else {
       native(text,id,voice.value==='google' ? google : device.find(item=>item.voiceURI===voice.value)||device[0]);
     }
   };
   voice.onchange = () => { selection = voice.value; stop(); };
   stopButton.onclick = stop;
+  rate.onchange = stop;
   window.addEventListener('slide-reader-stop',stop);
   window.addEventListener('pagehide',stop);
   speech?.addEventListener('voiceschanged',refresh);
